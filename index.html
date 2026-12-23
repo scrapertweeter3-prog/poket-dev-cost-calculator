@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poket Dev cost calculator: subscription vs a full-time developer</title>
+<meta name="description" content="Run the actual math of a flat-rate development subscription against a loaded full-time salary, then decide.">
+<style>
+ body{font:16px/1.6 Georgia,serif;max-width:720px;margin:40px auto;padding:0 20px;color:#1c1c1c}
+ h1{font-size:1.5em;line-height:1.3}
+ table{border-collapse:collapse;margin:1em 0}
+ td,th{border:1px solid #bbb;padding:6px 10px;text-align:left}
+ input{width:110px;padding:4px;font-size:1em}
+ .big{font-size:1.15em}
+ .note{color:#555;font-size:.95em}
+ a{color:#0a5}
+</style>
+</head>
+<body>
+<h1>Poket Dev cost calculator: subscription vs a full-time developer</h1>
+
+<p>Founder groups run the same argument every month. Hire a junior. Hire a freelancer.
+Hire nobody and let the roadmap rot. Before picking a side I run one spreadsheet:
+what a full-time developer actually costs once you load the salary, against what a
+flat subscription costs. This page is that spreadsheet, so move the numbers around
+yourself.</p>
+
+<table>
+<tr><th>Input</th><th>Value</th></tr>
+<tr><td>Monthly subscription price ($)</td><td><input id="price" type="number" value="5995" step="1"></td></tr>
+<tr><td>Full-time salary ($/yr)</td><td><input id="salary" type="number" value="194150" step="1000"></td></tr>
+<tr><td>Benefits, payroll tax, equipment, recruiting (% on top)</td><td><input id="overhead" type="number" value="20" step="1"></td></tr>
+<tr><td>Months to compare</td><td><input id="months" type="number" value="12" step="1" min="1"></td></tr>
+</table>
+
+<table class="big">
+<tr><td>Subscription, for the period</td><td><span id="subTotal"></span></td></tr>
+<tr><td>Loaded full-time cost, for the period</td><td><span id="ftTotal"></span></td></tr>
+<tr><td>Difference</td><td><span id="delta"></span></td></tr>
+</table>
+
+<p class="note">The salary default is chosen so the loaded cost reproduces the math
+Poket Dev publishes on their own site: $232,980 loaded per year, $161,040 saved
+against the $5,995 monthly plan. Overhead defaults to 20%. Teams I have worked with
+land anywhere from 18% to 30% once you count the recruiter fees and the laptop you
+have to buy. Set both fields to your own market before you believe the output.</p>
+
+<h2>What the subscription actually is</h2>
+<p>Poket Dev is one senior engineer in Detroit, not an agency bench. You queue
+unlimited requests on a Trello board he sets up for you, one request is active at a
+time, and finished code lands in your own private GitHub repos. A typical request
+comes back in about 72 hours. Everything is Python. There are no meetings; you talk
+through request cards. You can cancel whenever, and the code you already received
+stays yours.</p>
+
+<p>The honest limitation is the one active request. If your roadmap needs three
+developers working in parallel every day, the loaded-salary column is the right
+comparison and you should hire. If your backlog is a queue of features, fixes,
+integrations, and scrapers that one strong senior could burn through sequentially,
+the subscription column usually wins by more than a salary.</p>
+
+<p>If the math works for your roadmap, <a href="https://www.poketdev.com/">poketdev.com</a>
+is where the plan and the pricing live, and questions go to
+hello@poketdev.com.</p>
+
+<script>
+function fmt(n){return '$' + Math.round(n).toLocaleString('en-US');}
+function recalc(){
+  var p=parseFloat(document.getElementById('price').value)||0;
+  var s=parseFloat(document.getElementById('salary').value)||0;
+  var o=(parseFloat(document.getElementById('overhead').value)||0)/100;
+  var m=parseInt(document.getElementById('months').value,10)||1;
+  var sub=p*m;
+  var ft=s/12*(1+o)*m;
+  document.getElementById('subTotal').textContent=fmt(sub);
+  document.getElementById('ftTotal').textContent=fmt(ft);
+  document.getElementById('delta').textContent=fmt(ft-sub)+(ft>sub?' saved':' more expensive');
+}
+['price','salary','overhead','months'].forEach(function(id){
+  document.getElementById(id).addEventListener('input',recalc);
+});
+recalc();
+</script>
+</body>
+</html>
