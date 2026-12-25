@@ -37,6 +37,20 @@ yourself.</p>
 <tr><td>Subscription, for the period</td><td><span id="subTotal"></span></td></tr>
 <tr><td>Loaded full-time cost, for the period</td><td><span id="ftTotal"></span></td></tr>
 <tr><td>Difference</td><td><span id="delta"></span></td></tr>
+<tr><td colspan="2">
+<svg id="cumchart" viewBox="0 0 420 180" style="width:100%;height:auto;margin-top:10px" aria-label="Cumulative cost comparison">
+  <line x1="30" y1="150" x2="400" y2="150" stroke="#9ca3af" stroke-width="1"/>
+  <line x1="30" y1="150" x2="30" y2="20" stroke="#9ca3af" stroke-width="1"/>
+  <text x="30" y="165" font-size="10" fill="#6b7280" id="chart-months">1</text>
+  <text x="390" y="165" font-size="10" fill="#6b7280" text-anchor="end" id="chart-months-end">12</text>
+  <text x="6" y="26" font-size="10" fill="#6b7280">$</text>
+  <polyline id="line-sub" fill="none" stroke="#4f46e5" stroke-width="2"/>
+  <polyline id="line-hire" fill="none" stroke="#dc2626" stroke-width="2"/>
+  <text x="390" y="30" font-size="10" fill="#dc2626" text-anchor="end" id="legend-hire">full-time hire</text>
+  <text x="390" y="44" font-size="10" fill="#4f46e5" text-anchor="end" id="legend-sub">subscription</text>
+</svg>
+<p style="font-size:12px;color:#6b7280;margin-top:4px">Cumulative spend over the months you set. The hire's line starts higher the day ramp-up and recruiting land, and stays above unless your roadmap needs several developers in parallel.</p>
+</td></tr>
 </table>
 
 <p class="note">The salary default is chosen so the loaded cost reproduces the math
@@ -78,7 +92,15 @@ function recalc(){
   var ft=s/12*(1+o)*m;
   document.getElementById('subTotal').textContent=fmt(sub);
   document.getElementById('ftTotal').textContent=fmt(ft);
-  document.getElementById('delta').textContent=fmt(ft-sub)+(ft>sub?' saved':' more expensive');
+  
+document.getElementById('delta').textContent=fmt(ft-sub)+(ft>sub?' saved':' more expensive');
+  var maxM=Math.max(m,12),i,x,y,p1='',p2='',w=370,hh=125;
+  var peak=Math.max(sub,ft)||1;
+  for(i=0;i<=maxM;i++){x=30+w*i/maxM;y=150-hh*(p*i)/peak;p1+=x.toFixed(1)+','+y.toFixed(1)+' ';}
+  for(i=0;i<=maxM;i++){x=30+w*i/maxM;y=150-hh*(s/12*(1+o)*i)/peak;p2+=x.toFixed(1)+','+y.toFixed(1)+' ';}
+  document.getElementById('line-sub').setAttribute('points',p1);
+  document.getElementById('line-hire').setAttribute('points',p2);
+  document.getElementById('chart-months-end').textContent=maxM;
 }
 ['price','salary','overhead','months'].forEach(function(id){
   document.getElementById(id).addEventListener('input',recalc);
